@@ -5,18 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>술로그 (SoolLog) - 나의 주류 시음 기록장</title>
 
-  <!-- Pretendard Font -->
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
-          },
           colors: {
             brand: {
               50: '#fdf2f4',
@@ -38,31 +32,12 @@
   <!-- SheetJS (엑셀 내보내기) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-  <!-- html2canvas (JPG 카드 저장) -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
   <style>
     body {
       background-color: #F8F9FA;
       color: #1F2937;
-      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    /* 스크롤바 스타일 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
     }
 
     /* 지도 커스텀 썸네일 핀 */
@@ -75,7 +50,7 @@
       transition: transform 0.15s ease;
     }
     .custom-bottle-pin:hover {
-      transform: scale(1.12);
+      transform: scale(1.1);
       z-index: 999 !important;
     }
     .pin-thumb-wrap {
@@ -85,7 +60,7 @@
       border: 3px solid #881337;
       background: #fff;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
     .pin-thumb-wrap img {
       width: 100%;
@@ -110,11 +85,11 @@
       border-radius: 16px;
       padding: 0;
       overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.14);
     }
     .leaflet-popup-content {
       margin: 0 !important;
-      width: 240px !important;
+      width: 245px !important;
     }
 
     @keyframes fadeIn {
@@ -142,198 +117,188 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 상단 헤더 / 툴바 -->
+  <!-- 상단 헤더 -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200/80">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- 로고 -->
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('list')">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- 로고 (인라인 SVG) -->
+      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchTab('list')">
         <div class="w-9 h-9 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm shrink-0">
-          <i data-lucide="wine" class="w-5 h-5"></i>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 22h8"></path>
+            <path d="M7 10h10"></path>
+            <path d="M12 15v7"></path>
+            <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
+          </svg>
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-gray-900 leading-none">술로그 (SoolLog)</h1>
-          <p class="text-[11px] text-gray-500 mt-0.5 flex items-center gap-1.5">
-            <span>나의 주류 시음 기록장</span>
-          </p>
+          <p class="text-[11px] text-gray-500 mt-0.5">나의 주류 시음 기록장</p>
         </div>
       </div>
 
       <!-- 우측 액션 버튼 그룹 -->
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
-        <!-- 백업 (JSON 다운로드) -->
-        <button onclick="exportBackupJSON()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-medium transition flex items-center gap-1 shadow-sm" title="전체 데이터를 JSON 파일로 백업">
-          <i data-lucide="download" class="w-3.5 h-3.5 text-blue-600"></i>
+        <!-- 백업 -->
+        <button onclick="exportBackupJSON()" class="px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition flex items-center gap-1 shadow-sm whitespace-nowrap" title="전체 기록 JSON 백업 (API 키 제외)">
+          <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>백업</span>
         </button>
 
-        <!-- 복원 (JSON 업로드) -->
-        <label for="restore-input" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-medium transition flex items-center gap-1 shadow-sm cursor-pointer" title="JSON 백업 파일 불러오기">
-          <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-600"></i>
+        <!-- 복원 -->
+        <label for="restore-input" class="px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition flex items-center gap-1 shadow-sm cursor-pointer whitespace-nowrap" title="JSON 백업 파일 복원">
+          <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span>복원</span>
           <input type="file" id="restore-input" accept=".json,application/json" class="hidden" onchange="handleRestoreJSON(event)" />
         </label>
 
-        <!-- 엑셀 저장 -->
-        <button onclick="exportToExcel()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-medium transition flex items-center gap-1 shadow-sm" title="엑셀(.xlsx)로 내보내기">
-          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
-          <span class="hidden sm:inline">엑셀 저장</span>
+        <!-- 엑셀 -->
+        <button onclick="exportToExcel()" class="px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition flex items-center gap-1 shadow-sm whitespace-nowrap" title="엑셀(.xlsx) 내보내기">
+          <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span class="hidden sm:inline">엑셀</span>
         </button>
 
-        <!-- 설정 (API 키 관리) -->
-        <button onclick="openSettingsModal()" id="header-settings-btn" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-medium transition flex items-center gap-1 shadow-sm relative" title="Gemini API 키 및 모델 설정">
-          <i data-lucide="settings" class="w-3.5 h-3.5 text-gray-600"></i>
+        <!-- 설정 -->
+        <button onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition flex items-center gap-1 shadow-sm whitespace-nowrap" title="Gemini API 키 설정">
+          <svg class="w-3.5 h-3.5 text-gray-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span class="hidden sm:inline">설정</span>
-          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="API 키 미설정"></span>
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
         </button>
 
-        <!-- 새 기록 -->
-        <button onclick="openAddModal()" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1 shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i>
+        <!-- + 새 기록 -->
+        <button onclick="openAddModal()" class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1 shadow-sm whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>새 기록</span>
         </button>
       </div>
     </div>
 
     <!-- 서브 바: 뷰 전환 탭 + 저장공간 사용량 -->
-    <div class="max-w-5xl mx-auto px-4 pb-2.5 flex items-center justify-between gap-3">
-      <!-- 뷰 전환 탭 -->
-      <nav class="flex items-center bg-gray-100 p-1 rounded-xl">
-        <button onclick="switchTab('list')" id="tab-list" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-gray-900 shadow-sm">
-          <i data-lucide="layout-grid" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> 리스트 보기
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 pb-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <nav class="flex items-center bg-gray-100 p-1 rounded-xl shrink-0">
+        <button onclick="switchTab('list')" id="tab-list" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-gray-900 shadow-sm whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>리스트 보기</span>
         </button>
-        <button onclick="switchTab('map')" id="tab-map" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-gray-600 hover:text-gray-900">
-          <i data-lucide="map-pin" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> 지도 보기
+        <button onclick="switchTab('map')" id="tab-map" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-gray-600 hover:text-gray-900 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>지도 보기</span>
         </button>
       </nav>
 
       <!-- localStorage 사용량 표시 -->
-      <div class="flex items-center gap-2 text-[11px] sm:text-xs text-gray-600 bg-gray-50 border border-gray-200/80 px-2.5 py-1 rounded-lg" title="브라우저 내부 저장소(약 5MB 한도) 사용량">
-        <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-gray-400 shrink-0"></i>
-        <span id="storage-usage-text" class="font-medium whitespace-nowrap">저장공간 0.00 MB / 5 MB</span>
+      <div class="flex items-center gap-2 text-[11px] text-gray-600 bg-gray-50 border border-gray-200/80 px-2.5 py-1.5 rounded-lg shrink-0 whitespace-nowrap">
+        <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        <span id="storage-usage-text" class="font-medium">저장공간 0.00 MB / 5 MB</span>
         <div class="w-12 h-1.5 bg-gray-200 rounded-full overflow-hidden hidden sm:block">
-          <div id="storage-usage-bar" class="h-full bg-brand-700 rounded-full transition-all duration-300" style="width: 1%;"></div>
+          <div id="storage-usage-bar" class="h-full bg-brand-700 rounded-full transition-all duration-300" style="width: 2%;"></div>
         </div>
       </div>
     </div>
   </header>
 
   <!-- 메인 콘텐츠 -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-12">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-5 pb-12">
 
-    <!-- 요약 통계 카드 -->
-    <section class="grid grid-cols-3 gap-3 mb-5">
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/70 shadow-sm">
-        <p class="text-[11px] sm:text-xs text-gray-500 font-medium">총 시음 기록</p>
-        <p class="text-xl sm:text-2xl font-bold text-gray-900 mt-1"><span id="stat-count">0</span><span class="text-sm font-normal text-gray-500 ml-0.5">병</span></p>
+    <!-- 요약 통계 3개 카드 -->
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-4 sm:mb-5">
+      <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-200/70 shadow-sm">
+        <p class="text-[11px] sm:text-xs text-gray-500 font-medium whitespace-nowrap">총 시음 기록</p>
+        <p class="text-lg sm:text-2xl font-bold text-gray-900 mt-1"><span id="stat-count">0</span><span class="text-xs sm:text-sm font-normal text-gray-500 ml-0.5">병</span></p>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/70 shadow-sm">
-        <p class="text-[11px] sm:text-xs text-gray-500 font-medium">평균 별점</p>
-        <p class="text-xl sm:text-2xl font-bold text-amber-600 mt-1 flex items-center gap-1">
+      <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-200/70 shadow-sm">
+        <p class="text-[11px] sm:text-xs text-gray-500 font-medium whitespace-nowrap">평균 별점</p>
+        <p class="text-lg sm:text-2xl font-bold text-amber-600 mt-1 flex items-center gap-1">
           <span id="stat-avg-rating">0.0</span>
-          <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
+          <span class="text-amber-400 text-base sm:text-xl leading-none">★</span>
         </p>
       </div>
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/70 shadow-sm">
-        <p class="text-[11px] sm:text-xs text-gray-500 font-medium">총 예상 판매가</p>
-        <p class="text-lg sm:text-2xl font-bold text-gray-900 mt-1 truncate"><span id="stat-total-price">0</span><span class="text-xs sm:text-sm font-normal text-gray-500 ml-0.5">원</span></p>
+      <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-200/70 shadow-sm overflow-hidden">
+        <p class="text-[11px] sm:text-xs text-gray-500 font-medium whitespace-nowrap">총 예상 판매가</p>
+        <p class="text-base sm:text-2xl font-bold text-gray-900 mt-1 truncate" id="stat-total-price">₩0</p>
       </div>
     </section>
 
     <!-- [뷰 1] 리스트 보기 -->
     <section id="view-list" class="space-y-4 animate-fade-in">
-      <!-- 검색 / 필터 / 정렬 툴바 -->
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/70 shadow-sm space-y-3">
+      <!-- 검색 / 정렬 / 필터 툴바 -->
+      <div class="bg-white rounded-2xl p-3.5 border border-gray-200/70 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <!-- 검색창 -->
           <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="search-input" oninput="renderList()" placeholder="술 이름, 장소/식당, 시음 노트 검색..."
+            <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="search-input" oninput="renderList()" placeholder="술 이름, 장소, 주종, 노트, #태그 검색..."
               class="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm transition" />
           </div>
-          <!-- 정렬 드롭다운 -->
           <div class="flex items-center gap-2 shrink-0">
-            <label for="sort-select" class="text-xs text-gray-500 hidden sm:inline">정렬:</label>
             <select id="sort-select" onchange="renderList()"
               class="w-full sm:w-auto px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700">
               <option value="date-desc">최신순</option>
-              <option value="rating-desc">별점 높은순</option>
+              <option value="rating-desc">별점순</option>
               <option value="price-desc">가격 높은순</option>
               <option value="price-asc">가격 낮은순</option>
-              <option value="name-asc">이름순 (가나다/ABC)</option>
+              <option value="name-asc">이름순</option>
             </select>
           </div>
         </div>
 
-        <!-- 주종 필터 알약 버튼 -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" id="category-filters">
-          <button onclick="setCategoryFilter('전체')" data-cat="전체" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-brand-700 text-white border-brand-700">전체</button>
-          <button onclick="setCategoryFilter('와인')" data-cat="와인" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50">와인</button>
-          <button onclick="setCategoryFilter('위스키')" data-cat="위스키" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50">위스키</button>
-          <button onclick="setCategoryFilter('사케')" data-cat="사케" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50">사케</button>
-          <button onclick="setCategoryFilter('전통주')" data-cat="전통주" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50">전통주</button>
-          <button onclick="setCategoryFilter('기타')" data-cat="기타" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50">기타</button>
+        <!-- 주종 필터 칩 -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <button onclick="setCategoryFilter('전체')" data-cat="전체" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-brand-700 text-white border-brand-700 whitespace-nowrap">전체</button>
+          <button onclick="setCategoryFilter('와인')" data-cat="와인" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50 whitespace-nowrap">와인</button>
+          <button onclick="setCategoryFilter('위스키')" data-cat="위스키" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50 whitespace-nowrap">위스키</button>
+          <button onclick="setCategoryFilter('사케')" data-cat="사케" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50 whitespace-nowrap">사케</button>
+          <button onclick="setCategoryFilter('전통주')" data-cat="전통주" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50 whitespace-nowrap">전통주</button>
+          <button onclick="setCategoryFilter('기타')" data-cat="기타" class="cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50 whitespace-nowrap">기타</button>
         </div>
 
-        <!-- 활성 태그 필터 표시 배지 -->
+        <!-- 활성 태그 필터 표시 바 -->
         <div id="active-tag-filter-bar" class="hidden items-center justify-between gap-2 pt-2 border-t border-gray-100">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-medium text-gray-500">선택된 태그 필터:</span>
+            <span class="text-xs font-medium text-gray-500">선택된 태그:</span>
             <button type="button" onclick="clearTagFilter()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-700 text-white text-xs font-semibold shadow-sm hover:bg-brand-800 transition">
               <span id="active-tag-filter-label">#태그</span>
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              <span>×</span>
             </button>
           </div>
-          <button type="button" onclick="clearTagFilter()" class="text-xs font-semibold text-gray-500 hover:text-gray-800 underline transition">필터 해제</button>
+          <button type="button" onclick="clearTagFilter()" class="text-xs font-semibold text-gray-500 hover:text-gray-800 underline">필터 해제</button>
         </div>
       </div>
 
-      <!-- 카드 그리드 컨테이너 -->
+      <!-- 카드 리스트 -->
       <div id="entries-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
       <!-- 빈 상태 -->
-      <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-gray-300 py-16 px-4 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto mb-3">
-          <i data-lucide="wine-off" class="w-7 h-7"></i>
-        </div>
-        <h3 class="text-base font-bold text-gray-800">표시할 기록이 없습니다</h3>
-        <p class="text-sm text-gray-500 mt-1">검색어나 필터를 변경하거나 새 술병을 기록해 보세요.</p>
-        <button onclick="openAddModal()" class="mt-4 px-4 py-2 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition">
-          + 첫 기록 추가하기
-        </button>
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-gray-300 py-14 px-4 text-center">
+        <p class="text-base font-bold text-gray-800">표시할 시음 기록이 없습니다</p>
+        <p class="text-sm text-gray-500 mt-1">검색어나 필터를 해제하거나 새 술병을 기록해 보세요.</p>
+        <button onclick="openAddModal()" class="mt-4 px-4 py-2 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition">+ 첫 기록 추가하기</button>
       </div>
     </section>
 
     <!-- [뷰 2] 지도 보기 -->
     <section id="view-map" class="hidden animate-fade-in">
       <div class="bg-white rounded-2xl border border-gray-200/70 shadow-sm overflow-hidden">
-        <div class="p-3.5 sm:px-5 border-b border-gray-100 flex items-center justify-between bg-white">
+        <div class="p-3.5 border-b border-gray-100 flex items-center justify-between bg-white">
           <div class="flex items-center gap-2">
-            <i data-lucide="map" class="w-4 h-4 text-brand-700"></i>
+            <svg class="w-4 h-4 text-brand-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
             <span class="text-sm font-bold text-gray-900">내가 마신 장소 지도</span>
             <span id="map-pin-count" class="text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-semibold">0곳</span>
           </div>
-          <button onclick="fitMapBounds()" class="text-xs font-medium text-gray-600 hover:text-gray-900 flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 transition">
-            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> 전체 보기
-          </button>
+          <button onclick="fitMapBounds()" class="text-xs font-medium text-gray-600 hover:text-gray-900 px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 transition whitespace-nowrap">전체 보기</button>
         </div>
         <div id="map-container" class="w-full h-[65vh] min-h-[420px] z-10"></div>
       </div>
-      <p class="text-xs text-gray-500 text-center mt-2.5">썸네일 핀을 클릭하면 해당 장소에서 마신 술의 사진, 이름, 별점, 메모를 확인할 수 있습니다.</p>
+      <p class="text-xs text-gray-500 text-center mt-2">썸네일 핀을 클릭하면 술 정보와 태그, 수정 메뉴를 확인할 수 있습니다.</p>
     </section>
 
   </main>
 
-  <!-- [모달 1] 새 기록 추가 / 수정 모달 -->
+  <!-- [모달 1] 새 술 기록하기 / 기록 수정 -->
   <div id="entry-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-start sm:items-center justify-center p-3 sm:p-6">
       <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-fade-in my-4">
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
-          <h2 id="modal-title" class="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <i data-lucide="sparkles" class="w-5 h-5 text-brand-700"></i> 새 술 기록하기
-          </h2>
-          <button onclick="closeEntryModal()" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500 transition">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
+          <h2 id="modal-title" class="text-lg font-bold text-gray-900">새 술 기록하기</h2>
+          <button type="button" onclick="closeEntryModal()" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500 transition text-lg leading-none font-bold">×</button>
         </div>
 
         <form id="entry-form" onsubmit="saveEntry(event)" class="p-5 space-y-5">
@@ -342,15 +307,14 @@
           <!-- 사진 업로드 & 자동 압축 & AI 분석 -->
           <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200/80 space-y-3">
             <div class="flex flex-col sm:flex-row gap-4 items-center">
-              <label for="photo-gallery-input" class="relative w-28 h-36 sm:w-32 sm:h-40 rounded-2xl border-2 border-dashed border-gray-300 hover:border-brand-700 bg-white flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 transition group">
+              <label for="photo-gallery-input" class="relative w-28 h-36 sm:w-32 sm:h-40 rounded-2xl border-2 border-dashed border-gray-300 hover:border-brand-700 bg-white flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 transition">
                 <img id="photo-preview" src="" alt="미리보기" class="hidden w-full h-full object-cover" />
                 <div id="photo-placeholder" class="text-center p-2">
-                  <i data-lucide="image-plus" class="w-6 h-6 text-gray-400 group-hover:text-brand-700 mx-auto mb-1"></i>
+                  <svg class="w-7 h-7 text-gray-400 mx-auto mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                   <span class="text-[11px] font-medium text-gray-500 block">사진 미리보기</span>
                 </div>
               </label>
 
-              <!-- 분리된 파일 입력: 카메라 / 갤러리 -->
               <input type="file" id="photo-camera-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
               <input type="file" id="photo-gallery-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
 
@@ -359,37 +323,30 @@
                 <p class="text-xs text-gray-500 leading-relaxed">
                   사진을 올리면 <strong>최대 800px · JPEG 품질 0.7</strong>로 자동 압축되어 저장 공간을 절약합니다.
                 </p>
-                <!-- 압축 결과 배지 -->
                 <div id="compression-info" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
                   <span id="compression-text"></span>
                 </div>
 
                 <!-- 카메라로 찍기 / 갤러리에서 선택 분리 버튼 -->
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                  <label for="photo-camera-input" class="px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold cursor-pointer transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i data-lucide="camera" class="w-4 h-4 text-brand-700"></i>
+                  <label for="photo-camera-input" class="px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold cursor-pointer transition flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
+                    <svg class="w-4 h-4 text-brand-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                     <span>카메라로 찍기</span>
                   </label>
-                  <label for="photo-gallery-input" class="px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold cursor-pointer transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i data-lucide="image" class="w-4 h-4 text-blue-600"></i>
+                  <label for="photo-gallery-input" class="px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold cursor-pointer transition flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
+                    <svg class="w-4 h-4 text-blue-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     <span>갤러리에서 선택</span>
                   </label>
                 </div>
 
-                <div class="flex flex-wrap gap-2 justify-center sm:justify-start pt-1">
-                  <button type="button" id="ai-analyze-btn" onclick="analyzeLabelWithAI()" disabled
-                    class="w-full sm:w-auto px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    <span>AI 라벨 분석하기</span>
-                  </button>
-                </div>
+                <button type="button" id="ai-analyze-btn" onclick="analyzeLabelWithAI()" disabled
+                  class="w-full sm:w-auto px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  <span>AI 라벨 분석하기</span>
+                </button>
 
                 <div id="ai-loading" class="hidden items-center justify-center sm:justify-start gap-2 text-xs text-brand-700 font-medium pt-1">
-                  <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                  </svg>
+                  <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                   <span>라벨 정보를 분석하고 있습니다...</span>
                 </div>
               </div>
@@ -405,23 +362,83 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1.5">향 / 맛 태그 (여러 개 선택 가능)</label>
-              <!-- 카테고리별 태그 컨테이너 -->
-              <div id="tag-selector" class="space-y-3 bg-gray-50/80 p-3.5 rounded-2xl border border-gray-200/80"></div>
-              <!-- 직접 태그 입력 -->
-              <div class="flex gap-2 mt-2.5">
-                <input type="text" id="custom-tag-input" placeholder="원하는 태그 직접 입력 (예: 참외향, 탄산약함)"
-                  onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomTag(); }"
-                  class="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-xs" />
-                <button type="button" onclick="addCustomTag()" class="px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition shrink-0">
-                  + 추가
-                </button>
-              </div>
-              <!-- 현재 선택된 태그 요약 -->
-              <div id="selected-tags-summary" class="hidden mt-2.5 flex flex-wrap items-center gap-1.5"></div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">주종 *</label>
+              <select id="field-category" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm">
+                <option value="와인">와인</option>
+                <option value="위스키">위스키</option>
+                <option value="사케">사케</option>
+                <option value="전통주">전통주</option>
+                <option value="기타">기타</option>
+              </select>
             </div>
 
             <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">한국 예상 판매가 (원)</label>
+              <input type="number" id="field-price" min="0" placeholder="예: 65000"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">빈티지 / 숙성연수</label>
+              <input type="text" id="field-vintage" placeholder="예: 2021, 18년, 생주"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">도수 (%)</label>
+              <input type="text" id="field-abv" placeholder="예: 14.5%, 43%"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">마신 날짜</label>
+              <input type="date" id="field-date"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">별점 (1~5)</label>
+              <div id="star-selector" class="flex items-center gap-1 pt-1"></div>
+              <input type="hidden" id="field-rating" value="4" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">마신 장소 / 식당</label>
+              <input type="text" id="field-venue" placeholder="예: 역삼 오스테리아 비노, 우리 집"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-gray-700">GPS 지역 / 주소</label>
+                <button type="button" id="gps-btn" onclick="getCurrentGPSLocation()" class="text-xs font-semibold text-brand-700 hover:underline flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                  <span>현재 GPS 위치 가져오기</span>
+                </button>
+              </div>
+              <input type="text" id="field-address" placeholder="GPS 버튼을 누르거나 직접 입력하세요"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm" />
+              <div class="grid grid-cols-2 gap-2 mt-2">
+                <input type="text" id="field-lat" placeholder="위도 (자동 입력)" readonly class="px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-xs text-gray-500" />
+                <input type="text" id="field-lng" placeholder="경도 (자동 입력)" readonly class="px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-xs text-gray-500" />
+              </div>
+            </div>
+
+            <!-- 확장된 4개 카테고리 향·맛 태그 -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1.5">향 / 맛 태그 (여러 개 선택 가능)</label>
+              <div id="tag-selector" class="space-y-3 bg-gray-50/80 p-3.5 rounded-2xl border border-gray-200/80"></div>
+              <div class="flex gap-2 mt-2.5">
+                <input type="text" id="custom-tag-input" placeholder="원하는 태그 직접 입력 (예: 참외향, 탄산약함)"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTag();}"
+                  class="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-xs" />
+                <button type="button" onclick="addCustomTag()" class="px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition shrink-0">+ 추가</button>
+              </div>
+              <div id="selected-tags-summary" class="hidden mt-2.5 flex flex-wrap items-center gap-1.5"></div>
+            </div>
+
+            <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-gray-700 mb-1">시음 노트</label>
               <textarea id="field-note" rows="3" placeholder="맛, 향, 분위기, 어울렸던 안주 등을 자유롭게 남겨보세요."
                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm resize-none"></textarea>
@@ -429,148 +446,45 @@
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
-            <button type="button" onclick="closeEntryModal()" class="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-gray-50 transition">
-              취소
-            </button>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold shadow-sm transition">
-              기록 저장하기
-            </button>
+            <button type="button" onclick="closeEntryModal()" class="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-gray-50 transition">취소</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold shadow-sm transition">기록 저장하기</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- [모달 2] JPG 시음 카드 공유/저장 -->
-  <div id="share-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm overflow-y-auto">
-    <div class="min-h-full flex items-center justify-center p-4">
-      <div class="w-full max-w-sm space-y-3 animate-fade-in">
-        <div id="capture-card" class="bg-white rounded-3xl overflow-hidden shadow-2xl border border-gray-100">
-          <div class="relative h-64 bg-gray-100">
-            <img id="card-img" src="" alt="술병 사진" crossorigin="anonymous" class="w-full h-full object-cover" />
-            <div class="absolute top-3 left-3">
-              <span id="card-category" class="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur text-gray-900 text-[11px] font-bold shadow-sm">와인</span>
-            </div>
-            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-gray-900/80 backdrop-blur text-amber-400 text-xs font-bold">
-              <span id="card-stars-text">★ 4.0</span>
-            </div>
-          </div>
-
-          <div class="p-5 space-y-3">
-            <div>
-              <h3 id="card-name" class="text-lg font-extrabold text-gray-900 leading-snug">제품명</h3>
-              <p class="text-xs text-gray-500 mt-1 flex items-center gap-2">
-                <span id="card-vintage">2021</span>
-                <span>•</span>
-                <span id="card-abv">14%</span>
-                <span>•</span>
-                <span id="card-price" class="font-semibold text-gray-700">65,000원</span>
-              </p>
-            </div>
-
-            <div id="card-tags" class="flex flex-wrap gap-1"></div>
-
-            <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-100">
-              <p id="card-note" class="text-xs text-gray-700 leading-relaxed whitespace-pre-line">시음 노트</p>
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-gray-100 text-[11px] text-gray-500">
-              <span id="card-venue" class="font-medium text-gray-700 truncate max-w-[180px]">장소</span>
-              <span id="card-date">2026-12-21</span>
-            </div>
-
-            <div class="text-center pt-1">
-              <span class="text-[10px] font-bold tracking-widest text-brand-700/70 uppercase">SOOLLOG · 나의 주류 시음 기록장</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex gap-2">
-          <button onclick="downloadCardAsJPG()" class="flex-1 py-3 rounded-2xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-lg transition flex items-center justify-center gap-2">
-            <i data-lucide="download" class="w-4 h-4"></i> JPG 이미지 다운로드
-          </button>
-          <button onclick="closeShareModal()" class="px-5 py-3 rounded-2xl bg-white hover:bg-gray-100 text-gray-800 text-sm font-bold shadow-lg transition">
-            닫기
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- [모달 3] 복원 방식 선택 모달 (커스텀 다이얼로그) -->
-  <div id="restore-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 animate-fade-in">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-          <i data-lucide="database" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 class="text-base font-bold text-gray-900">백업 데이터 복원</h3>
-          <p id="restore-modal-desc" class="text-xs text-gray-600 mt-1 leading-relaxed"></p>
-        </div>
-      </div>
-      <div class="space-y-2 pt-1">
-        <button onclick="applyRestore('merge')" class="w-full py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-          <i data-lucide="git-merge" class="w-4 h-4"></i> 기존 기록에 병합하기 (ID 중복 제외)
-        </button>
-        <button onclick="applyRestore('overwrite')" class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i> 기존 기록 삭제 후 덮어쓰기
-        </button>
-        <button onclick="closeRestoreModal()" class="w-full py-2.5 px-4 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold transition">
-          취소
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- [모달 4] 설정 모달 (Gemini API 키 & 모델 선택) -->
+  <!-- [모달 2] 설정 모달 (Gemini API 키 & 모델) -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm overflow-y-auto">
     <div class="min-h-full flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-fade-in">
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
-            <i data-lucide="settings" class="w-5 h-5 text-brand-700"></i> AI 라벨 분석 설정
-          </h3>
-          <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl hover:bg-gray-100 text-gray-500 transition">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
+          <h3 class="text-base font-bold text-gray-900">AI 라벨 분석 설정</h3>
+          <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-xl hover:bg-gray-100 text-gray-500 transition text-lg leading-none font-bold">×</button>
         </div>
 
         <div class="p-5 space-y-4">
-          <!-- 현재 연결 상태 배지 -->
           <div id="settings-status-banner" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
             <span id="settings-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
             <span id="settings-status-text">미설정 — AI 분석 시 API 키가 필요합니다</span>
           </div>
 
-          <!-- 보안 안내 -->
-          <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200/80 text-xs text-gray-600 leading-relaxed flex items-start gap-2.5">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-            <div>
-              <strong>안전 보관 안내:</strong> API 키는 GitHub 코드가 아니라 <strong>현재 기기의 브라우저(<code class="text-[11px] bg-gray-200/70 px-1 rounded">localStorage</code>)에만</strong> 안전하게 저장됩니다. JSON 백업 파일에도 절대 포함되지 않습니다.
-            </div>
+          <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200/80 text-xs text-gray-600 leading-relaxed">
+            <strong>보안 안내:</strong> API 키는 HTML 소스나 백업 JSON에 포함되지 않고 <strong>현재 기기 브라우저(localStorage)에만</strong> 저장됩니다.
           </div>
 
-          <!-- Gemini API 키 입력란 -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="settings-api-key" class="block text-xs font-bold text-gray-800">Gemini API 키</label>
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"
-                class="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1">
-                <span>Google AI Studio에서 무료 발급</span>
-                <i data-lucide="external-link" class="w-3 h-3"></i>
-              </a>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-blue-600 hover:underline">Google AI Studio 무료 발급 ↗</a>
             </div>
             <div class="relative">
-              <input type="password" id="settings-api-key" placeholder="AIza... 로 시작하는 API 키 붙여넣기"
+              <input type="password" id="settings-api-key" placeholder="AIza... 로 시작하는 API 키 입력"
                 class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-sm font-mono" />
-              <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-400 hover:text-gray-700 transition" title="키 보이기/숨기기">
-                <i id="api-key-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
-              </button>
+              <button type="button" onclick="toggleApiKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-gray-500 hover:text-gray-800 text-xs font-semibold" id="toggle-key-btn">보기</button>
             </div>
           </div>
 
-          <!-- 모델 선택 -->
           <div>
             <label for="settings-model-select" class="block text-xs font-bold text-gray-800 mb-1.5">Gemini Vision 모델</label>
             <select id="settings-model-select" onchange="handleModelSelectChange()"
@@ -583,16 +497,26 @@
               class="hidden w-full mt-2 px-3.5 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-700/20 focus:border-brand-700 text-xs font-mono" />
           </div>
 
-          <!-- 버튼 -->
           <div class="flex items-center gap-2 pt-2 border-t border-gray-100">
-            <button type="button" onclick="removeApiKey()" id="settings-remove-btn" class="px-4 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">
-              키 삭제
-            </button>
-            <button type="button" onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold shadow-sm transition">
-              저장하기
-            </button>
+            <button type="button" onclick="removeApiKey()" id="settings-remove-btn" class="px-4 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">키 삭제</button>
+            <button type="button" onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold shadow-sm transition">저장하기</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달 3] 복원 방식 선택 모달 -->
+  <div id="restore-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 animate-fade-in">
+      <div>
+        <h3 class="text-base font-bold text-gray-900">백업 데이터 복원</h3>
+        <p id="restore-modal-desc" class="text-xs text-gray-600 mt-1 leading-relaxed"></p>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button onclick="applyRestore('merge')" class="w-full py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition">기존 기록에 병합하기 (ID 중복 제외)</button>
+        <button onclick="applyRestore('overwrite')" class="w-full py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition">기존 기록 삭제 후 덮어쓰기</button>
+        <button onclick="closeRestoreModal()" class="w-full py-2.5 px-4 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold transition">취소</button>
       </div>
     </div>
   </div>
@@ -609,6 +533,7 @@
     const MODEL_STORAGE_KEY = 'soollog_gemini_model';
     const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
     const MAX_STORAGE_BYTES = 5 * 1024 * 1024; // 약 5 MB
+
     const TAG_CATEGORIES = [
       {
         label: '과일·꽃',
@@ -627,7 +552,6 @@
         tags: ['드라이', '달콤함', '산뜻한 산미', '묵직한 바디', '부드러운 목넘김', '탄산감', '긴 여운', '깔끔한 끝맛', '짭짤함/미네랄']
       }
     ];
-    const AVAILABLE_TAGS = TAG_CATEGORIES.flatMap(c => c.tags);
 
     function createBottleSvg(bgHex, accentHex, labelTitle, subTitle) {
       const svg = `
@@ -637,7 +561,7 @@
           <rect x="176" y="65" width="48" height="40" rx="6" fill="${accentHex}"/>
           <path d="M172 105 L162 150 Q145 165 145 200 L145 320 Q145 340 165 340 L235 340 Q255 340 255 320 L255 200 Q255 165 238 150 L228 105 Z" fill="${accentHex}"/>
           <rect x="155" y="205" width="90" height="82" rx="6" fill="#ffffff" opacity="0.95"/>
-          <text x="200" y="242" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1f2937" text-anchor="middle">${labelTitle}</text>
+          <text x="200" y="242" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1f2937" text-anchor="middle">${labelTitle}</text>
           <text x="200" y="264" font-family="sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">${subTitle}</text>
         </svg>`;
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
@@ -651,9 +575,8 @@
         vintage: '18 YO',
         abv: '43%',
         price: 195000,
-        description: '올로로소 셰리 캐스크 숙성이 더해져 말린 과일, 꿀, 오렌지 껍질, 부드러운 꽃향기가 조화로운 싱글 몰트 위스키.',
         venue: '삼성동 몰트바 리저브',
-        address: '서울 강남구 삼성동 선릉로 인근',
+        address: '서울 강남구 삼성동',
         lat: 37.5088,
         lng: 127.0532,
         date: '2026-12-18',
@@ -669,7 +592,6 @@
         vintage: '2021',
         abv: '14.5%',
         price: 58000,
-        description: '이탈리아 풀리아 지역의 대표적인 풀바디 레드 와인. 진한 자두와 블랙베리 과실향, 코코아와 바닐라 뉘앙스가 풍부함.',
         venue: '역삼 오스테리아 비노',
         address: '서울 강남구 역삼동',
         lat: 37.5006,
@@ -687,7 +609,6 @@
         vintage: '생주',
         abv: '6.5%',
         price: 12000,
-        description: '국내산 햅쌀과 전통 누룩으로 저온 발효하여 천연 탄산이 풍부하고 새콤달콤한 샴페인 막걸리.',
         venue: '을지로 한식주점 달빛',
         address: '서울 중구 을지로3가',
         lat: 37.5663,
@@ -707,28 +628,32 @@
     let currentPhotoDataUrl = '';
     let mapInstance = null;
     let mapMarkersGroup = null;
-    let currentShareEntry = null;
     let pendingRestoreData = null;
 
     // =========================================================================
-    // 2. 초기화 및 저장소 관리
+    // 2. 안전한 초기화
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadEntries();
-      initStarSelector();
-      initTagSelector();
-      renderList();
-      updateStats();
-      updateStorageUsage();
-      updateApiKeyStatusUI();
-      lucide.createIcons();
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadEntries();
+        initStarSelector();
+        initTagSelector();
+        renderList();
+        updateStats();
+        updateStorageUsage();
+        updateApiKeyStatusUI();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('초기화 중 일부 오류가 발생했습니다.', 'error');
+      }
     });
 
     function loadEntries() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          entries = JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          entries = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...SAMPLE_ENTRIES];
         } else {
           entries = [...SAMPLE_ENTRIES];
           saveEntriesToStorage();
@@ -744,35 +669,35 @@
         updateStorageUsage();
         return true;
       } catch (e) {
-        if (e.name === 'QuotaExceededError' || e.code === 22) {
-          showToast('저장공간(5MB)이 가득 찼습니다! JSON 백업 후 오래된 기록을 정리해 주세요.', 'error');
-        } else {
-          showToast('데이터 저장 중 오류가 발생했습니다.', 'error');
-        }
+        showToast('저장공간(5MB)이 가득 찼습니다! JSON 백업 후 정리해 주세요.', 'error');
         return false;
       }
     }
 
     function updateStorageUsage() {
-      let totalBytes = 0;
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        const val = localStorage.getItem(key) || '';
-        totalBytes += (key.length + val.length) * 2; // UTF-16 기준 근사치
-      }
-      const usedMB = (totalBytes / (1024 * 1024)).toFixed(2);
-      const pct = Math.min(100, Math.max(2, (totalBytes / MAX_STORAGE_BYTES) * 100));
+      try {
+        let totalBytes = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          const val = localStorage.getItem(key) || '';
+          totalBytes += (key.length + val.length) * 2;
+        }
+        const usedMB = (totalBytes / (1024 * 1024)).toFixed(2);
+        const pct = Math.min(100, Math.max(2, (totalBytes / MAX_STORAGE_BYTES) * 100));
 
-      const textEl = document.getElementById('storage-usage-text');
-      const barEl = document.getElementById('storage-usage-bar');
-      if (textEl) textEl.textContent = `저장공간 ${usedMB} MB / 5 MB`;
-      if (barEl) {
-        barEl.style.width = `${pct}%`;
-        barEl.className = pct > 85
-          ? 'h-full bg-red-600 rounded-full transition-all duration-300'
-          : pct > 60
-          ? 'h-full bg-amber-500 rounded-full transition-all duration-300'
-          : 'h-full bg-brand-700 rounded-full transition-all duration-300';
+        const textEl = document.getElementById('storage-usage-text');
+        const barEl = document.getElementById('storage-usage-bar');
+        if (textEl) textEl.textContent = `저장공간 ${usedMB} MB / 5 MB`;
+        if (barEl) {
+          barEl.style.width = `${pct}%`;
+          barEl.className = pct > 85
+            ? 'h-full bg-red-600 rounded-full transition-all duration-300'
+            : pct > 60
+            ? 'h-full bg-amber-500 rounded-full transition-all duration-300'
+            : 'h-full bg-brand-700 rounded-full transition-all duration-300';
+        }
+      } catch (e) {
+        console.error(e);
       }
     }
 
@@ -794,23 +719,23 @@
       if (tab === 'list') {
         listView.classList.remove('hidden');
         mapView.classList.add('hidden');
-        tabList.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-gray-900 shadow-sm';
-        tabMap.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-gray-600 hover:text-gray-900';
+        tabList.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-gray-900 shadow-sm whitespace-nowrap';
+        tabMap.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-gray-600 hover:text-gray-900 whitespace-nowrap';
       } else {
         listView.classList.add('hidden');
         mapView.classList.remove('hidden');
-        tabMap.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-gray-900 shadow-sm';
-        tabList.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-gray-600 hover:text-gray-900';
+        tabMap.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-gray-900 shadow-sm whitespace-nowrap';
+        tabList.className = 'px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-gray-600 hover:text-gray-900 whitespace-nowrap';
         initOrUpdateMap();
       }
-      lucide.createIcons();
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const toast = document.createElement('div');
       const bg = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-emerald-600' : 'bg-gray-900';
-      toast.className = `${bg} text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg animate-fade-in flex items-center gap-2 pointer-events-auto`;
+      toast.className = `${bg} text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg animate-fade-in pointer-events-auto`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
@@ -821,7 +746,7 @@
     }
 
     // =========================================================================
-    // 4. 통계, 필터, 리스트 렌더링
+    // 4. 통계 / 필터 / 리스트 렌더링
     // =========================================================================
     function updateStats() {
       const count = entries.length;
@@ -830,15 +755,15 @@
 
       document.getElementById('stat-count').textContent = count;
       document.getElementById('stat-avg-rating').textContent = avg;
-      document.getElementById('stat-total-price').textContent = totalPrice.toLocaleString('ko-KR');
+      document.getElementById('stat-total-price').textContent = '₩' + totalPrice.toLocaleString('ko-KR');
     }
 
     function setCategoryFilter(cat) {
       currentCategoryFilter = cat;
       document.querySelectorAll('.cat-pill').forEach(btn => {
         btn.className = btn.dataset.cat === cat
-          ? 'cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-brand-700 text-white border-brand-700'
-          : 'cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50';
+          ? 'cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-brand-700 text-white border-brand-700 whitespace-nowrap'
+          : 'cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 bg-white text-gray-600 border-gray-200 hover:bg-gray-50 whitespace-nowrap';
       });
       renderList();
     }
@@ -859,7 +784,7 @@
       }
       switchTab('list');
       renderList();
-      showToast(`#${tag} 태그로 필터링되었습니다.`, 'info');
+      showToast(`#${tag} 태그로 필터링되었습니다.`);
     }
 
     function clearTagFilter() {
@@ -873,19 +798,20 @@
     }
 
     function getFilteredAndSortedEntries() {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const sort = document.getElementById('sort-select').value;
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const sort = document.getElementById('sort-select')?.value || 'date-desc';
 
-      let list = entries.filter(item => {
+      const list = entries.filter(item => {
         const matchCat = currentCategoryFilter === '전체' || item.category === currentCategoryFilter;
         const matchTag = !currentTagFilter || (item.tags || []).includes(currentTagFilter);
-        const matchTagsQuery = (item.tags || []).some(t => (t || '').toLowerCase().includes(q));
+        const matchTagsQ = (item.tags || []).some(t => (t || '').toLowerCase().includes(q));
         const matchQ = !q ||
           (item.name || '').toLowerCase().includes(q) ||
+          (item.category || '').toLowerCase().includes(q) ||
           (item.venue || '').toLowerCase().includes(q) ||
-          (item.note || '').toLowerCase().includes(q) ||
           (item.address || '').toLowerCase().includes(q) ||
-          matchTagsQuery;
+          (item.note || '').toLowerCase().includes(q) ||
+          matchTagsQ;
         return matchCat && matchTag && matchQ;
       });
 
@@ -899,7 +825,6 @@
           default: return 0;
         }
       });
-
       return list;
     }
 
@@ -916,19 +841,18 @@
 
       emptyState.classList.add('hidden');
       container.innerHTML = list.map(item => {
-        const starsHtml = renderStarsHtml(item.rating);
-        const priceText = item.price ? `${Number(item.price).toLocaleString('ko-KR')}원` : '가격 미입력';
-        const tagsHtml = (item.tags || []).slice(0, 6).map(t => {
+        const priceText = item.price ? `₩${Number(item.price).toLocaleString('ko-KR')}` : '가격 미입력';
+        const tagsHtml = (item.tags || []).map(t => {
           const isActive = currentTagFilter === t;
-          const safeTagAttr = escapeHtml(t).replace(/'/g, '&#39;');
-          return `<button type="button" onclick="setTagFilter('${safeTagAttr}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium transition cursor-pointer ${isActive ? 'bg-brand-700 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-brand-50 hover:text-brand-700'}">#${escapeHtml(t)}</button>`;
+          const safeTag = escapeHtml(t).replace(/'/g, '&#39;');
+          return `<button type="button" onclick="setTagFilter('${safeTag}')" class="px-2 py-0.5 rounded-md text-[11px] font-medium transition ${isActive ? 'bg-brand-700 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-brand-50 hover:text-brand-700'}">#${escapeHtml(t)}</button>`;
         }).join('');
 
         return `
           <article class="bg-white rounded-2xl border border-gray-200/80 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
             <div class="p-4 flex gap-3.5 flex-1">
               <div class="w-24 h-28 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100">
-                <img src="${item.photo || createBottleSvg('#f3f4f6', '#6b7280', item.category, '')}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+                <img src="${item.photo || createBottleSvg('#f3f4f6', '#881337', item.category, '')}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
               </div>
 
               <div class="flex-1 min-w-0 flex flex-col justify-between">
@@ -940,119 +864,104 @@
                   <h3 class="text-base font-bold text-gray-900 mt-1.5 leading-snug line-clamp-2">${escapeHtml(item.name)}</h3>
                   <p class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(item.vintage || '-')} · ${escapeHtml(item.abv || '-')}</p>
                   <div class="flex items-center gap-2 mt-1">
-                    <div class="flex items-center gap-0.5">${starsHtml}</div>
+                    <span class="text-xs font-bold text-amber-500">${'★'.repeat(Math.round(item.rating || 0))}${'☆'.repeat(Math.max(0, 5 - Math.round(item.rating || 0)))}</span>
                     <span class="text-xs font-semibold text-gray-700">${priceText}</span>
                   </div>
                 </div>
 
-                <div class="mt-2 space-y-1">
-                  <p class="text-xs text-gray-600 flex items-center gap-1 truncate">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-700 shrink-0"></i>
-                    <span class="font-medium truncate">${escapeHtml(item.venue || '장소 미입력')}</span>
-                  </p>
-                  ${tagsHtml ? `<div class="flex flex-wrap gap-1 pt-0.5">${tagsHtml}</div>` : ''}
+                <div class="mt-2 space-y-1.5">
+                  <p class="text-xs text-gray-600 truncate">📍 <span class="font-medium">${escapeHtml(item.venue || '장소 미입력')}</span></p>
+                  ${tagsHtml ? `<div class="flex flex-wrap gap-1">${tagsHtml}</div>` : ''}
                 </div>
               </div>
             </div>
 
-            ${item.note ? `
-              <div class="px-4 pb-3">
-                <p class="text-xs text-gray-600 bg-gray-50/90 rounded-xl px-3 py-2 line-clamp-2 leading-relaxed border border-gray-100">${escapeHtml(item.note)}</p>
-              </div>
-            ` : ''}
+            ${item.note ? `<div class="px-4 pb-3"><p class="text-xs text-gray-600 bg-gray-50 rounded-xl px-3 py-2 line-clamp-2 leading-relaxed border border-gray-100">${escapeHtml(item.note)}</p></div>` : ''}
 
-            <div class="px-4 py-2.5 bg-gray-50/60 border-t border-gray-100 flex items-center justify-between text-xs">
-              <button onclick="openShareModal('${item.id}')" class="text-brand-700 hover:text-brand-800 font-semibold flex items-center gap-1 transition">
-                <i data-lucide="image" class="w-3.5 h-3.5"></i> JPG 카드로 저장
-              </button>
+            <div class="px-4 py-2.5 bg-gray-50/70 border-t border-gray-100 flex items-center justify-between text-xs">
+              <button type="button" onclick="downloadCardAsJPG('${item.id}')" class="text-brand-700 hover:text-brand-800 font-semibold transition">JPG 카드 저장</button>
               <div class="flex items-center gap-2">
-                <button onclick="openEditModal('${item.id}')" class="text-gray-600 hover:text-gray-900 font-medium px-2 py-1 rounded-lg hover:bg-gray-200/60 transition">수정</button>
-                <button onclick="deleteEntry('${item.id}')" class="text-red-500 hover:text-red-700 font-medium px-2 py-1 rounded-lg hover:bg-red-50 transition">삭제</button>
+                <button type="button" onclick="openEditModal('${item.id}')" class="text-gray-600 hover:text-gray-900 font-medium px-2 py-1 rounded-lg hover:bg-gray-200/60 transition">수정</button>
+                <button type="button" onclick="deleteEntry('${item.id}')" class="text-red-500 hover:text-red-700 font-medium px-2 py-1 rounded-lg hover:bg-red-50 transition">삭제</button>
               </div>
             </div>
           </article>
         `;
       }).join('');
-
-      lucide.createIcons();
-    }
-
-    function renderStarsHtml(rating) {
-      const r = Math.round(Number(rating) || 0);
-      let html = '';
-      for (let i = 1; i <= 5; i++) {
-        html += i <= r
-          ? `<svg class="w-3.5 h-3.5 fill-amber-400 text-amber-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`
-          : `<svg class="w-3.5 h-3.5 fill-gray-200 text-gray-200" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
-      }
-      return html;
     }
 
     // =========================================================================
-    // 5. 지도 보기 (Leaflet.js + OpenStreetMap)
+    // 5. 지도 보기 (Leaflet + OpenStreetMap 무료 타일 전용)
     // =========================================================================
     function initOrUpdateMap() {
-      const defaultCenter = [37.5088, 127.0532];
-      if (!mapInstance) {
-        mapInstance = L.map('map-container').setView(defaultCenter, 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 19
-        }).addTo(mapInstance);
-        mapMarkersGroup = L.layerGroup().addTo(mapInstance);
-      }
+      try {
+        if (typeof L === 'undefined') {
+          showToast('지도 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.', 'error');
+          return;
+        }
+        const defaultCenter = [37.5088, 127.0532];
+        if (!mapInstance) {
+          mapInstance = L.map('map-container').setView(defaultCenter, 12);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+          }).addTo(mapInstance);
+          mapMarkersGroup = L.layerGroup().addTo(mapInstance);
+        }
 
-      mapMarkersGroup.clearLayers();
-      const validEntries = entries.filter(e => e.lat && e.lng);
-      document.getElementById('map-pin-count').textContent = `${validEntries.length}곳`;
+        mapMarkersGroup.clearLayers();
+        const validEntries = entries.filter(e => e.lat && e.lng);
+        document.getElementById('map-pin-count').textContent = `${validEntries.length}곳`;
 
-      validEntries.forEach(item => {
-        const iconHtml = `
-          <div class="custom-bottle-pin">
-            <div class="pin-thumb-wrap">
-              <img src="${item.photo || createBottleSvg('#f3f4f6', '#6b7280', item.category, '')}" alt="${escapeHtml(item.name)}" />
+        validEntries.forEach(item => {
+          const iconHtml = `
+            <div class="custom-bottle-pin">
+              <div class="pin-thumb-wrap">
+                <img src="${item.photo || createBottleSvg('#f3f4f6', '#881337', item.category, '')}" alt="${escapeHtml(item.name)}" />
+              </div>
+              <div class="pin-rating-badge">★ ${Number(item.rating).toFixed(1)}</div>
             </div>
-            <div class="pin-rating-badge">★ ${Number(item.rating).toFixed(1)}</div>
-          </div>
-        `;
-        const customIcon = L.divIcon({
-          html: iconHtml,
-          className: '',
-          iconSize: [52, 62],
-          iconAnchor: [26, 56],
-          popupAnchor: [0, -52]
+          `;
+          const customIcon = L.divIcon({
+            html: iconHtml,
+            className: '',
+            iconSize: [52, 62],
+            iconAnchor: [26, 56],
+            popupAnchor: [0, -52]
+          });
+
+          const popupTags = (item.tags || []).slice(0, 4).map(t => {
+            const safeTag = escapeHtml(t).replace(/'/g, '&#39;');
+            return `<button type="button" onclick="setTagFilter('${safeTag}')" class="px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 text-[10px] font-medium hover:bg-brand-100">#${escapeHtml(t)}</button>`;
+          }).join('');
+
+          const priceText = item.price ? `₩${Number(item.price).toLocaleString('ko-KR')}` : '가격 미입력';
+          const popupHtml = `
+            <div>
+              <div class="h-28 bg-gray-100 relative">
+                <img src="${item.photo || ''}" class="w-full h-full object-cover" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-bold text-gray-800">${escapeHtml(item.category)}</span>
+              </div>
+              <div class="p-3 space-y-1.5">
+                <h4 class="text-sm font-bold text-gray-900 leading-tight">${escapeHtml(item.name)}</h4>
+                <p class="text-[11px] text-gray-600">${priceText} · ★ ${Number(item.rating).toFixed(1)}</p>
+                <p class="text-[11px] text-gray-500">📍 ${escapeHtml(item.venue || '장소 미입력')}</p>
+                ${popupTags ? `<div class="flex flex-wrap gap-1 pt-0.5">${popupTags}</div>` : ''}
+                <button type="button" onclick="openEditModal('${item.id}')" class="w-full mt-1 py-1.5 rounded-lg bg-brand-700 text-white text-[11px] font-semibold hover:bg-brand-800">기록 수정하기</button>
+              </div>
+            </div>
+          `;
+          L.marker([item.lat, item.lng], { icon: customIcon }).bindPopup(popupHtml).addTo(mapMarkersGroup);
         });
 
-        const popupTagsHtml = (item.tags || []).slice(0, 4).map(t => {
-          const safeTagAttr = escapeHtml(t).replace(/'/g, '&#39;');
-          return `<button type="button" onclick="setTagFilter('${safeTagAttr}')" class="px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 text-[10px] font-medium hover:bg-brand-100 transition">#${escapeHtml(t)}</button>`;
-        }).join('');
-
-        const popupHtml = `
-          <div class="font-sans">
-            <div class="h-28 bg-gray-100 relative">
-              <img src="${item.photo || ''}" class="w-full h-full object-cover" />
-              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/90 text-[10px] font-bold text-gray-800">${escapeHtml(item.category)}</span>
-            </div>
-            <div class="p-3 space-y-1.5">
-              <h4 class="text-sm font-bold text-gray-900 leading-tight">${escapeHtml(item.name)}</h4>
-              <p class="text-[11px] text-gray-500">★ ${Number(item.rating).toFixed(1)} · ${escapeHtml(item.venue || '')}</p>
-              ${popupTagsHtml ? `<div class="flex flex-wrap gap-1 pt-0.5">${popupTagsHtml}</div>` : ''}
-              ${item.note ? `<p class="text-[11px] text-gray-700 bg-gray-50 rounded-lg p-2 line-clamp-2">${escapeHtml(item.note)}</p>` : ''}
-              <button onclick="openShareModal('${item.id}')" class="w-full mt-1 py-1.5 rounded-lg bg-brand-700 text-white text-[11px] font-semibold hover:bg-brand-800 transition">
-                JPG 카드 보기
-              </button>
-            </div>
-          </div>
-        `;
-
-        L.marker([item.lat, item.lng], { icon: customIcon }).bindPopup(popupHtml).addTo(mapMarkersGroup);
-      });
-
-      setTimeout(() => {
-        mapInstance.invalidateSize();
-        fitMapBounds();
-      }, 120);
+        setTimeout(() => {
+          mapInstance.invalidateSize();
+          fitMapBounds();
+        }, 120);
+      } catch (e) {
+        console.error(e);
+        showToast('지도를 표시하는 중 오류가 발생했습니다.', 'error');
+      }
     }
 
     function fitMapBounds() {
@@ -1063,11 +972,11 @@
         return;
       }
       const bounds = L.latLngBounds(validEntries.map(e => [e.lat, e.lng]));
-      mapInstance.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+      mapInstance.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
     }
 
     // =========================================================================
-    // 6. 기록 추가 / 수정 모달
+    // 6. 기록 추가 / 수정 모달 & 태그
     // =========================================================================
     function initStarSelector() {
       const wrap = document.getElementById('star-selector');
@@ -1075,9 +984,8 @@
       for (let i = 1; i <= 5; i++) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.dataset.value = i;
-        btn.className = 'star-btn p-1 transition hover:scale-110';
-        btn.innerHTML = `<svg class="w-7 h-7" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        btn.className = 'star-btn text-2xl leading-none px-0.5 transition hover:scale-110';
+        btn.textContent = '★';
         btn.onclick = () => setRatingValue(i);
         wrap.appendChild(btn);
       }
@@ -1086,14 +994,10 @@
 
     function setRatingValue(val) {
       document.getElementById('field-rating').value = val;
-      document.querySelectorAll('.star-btn svg').forEach((svg, idx) => {
-        if (idx + 1 <= val) {
-          svg.classList.add('fill-amber-400', 'text-amber-400');
-          svg.classList.remove('fill-gray-200', 'text-gray-200');
-        } else {
-          svg.classList.remove('fill-amber-400', 'text-amber-400');
-          svg.classList.add('fill-gray-200', 'text-gray-200');
-        }
+      document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+        btn.className = idx + 1 <= val
+          ? 'star-btn text-2xl leading-none px-0.5 transition hover:scale-110 text-amber-400'
+          : 'star-btn text-2xl leading-none px-0.5 transition hover:scale-110 text-gray-200';
       });
     }
 
@@ -1104,15 +1008,18 @@
           <p class="text-[11px] font-bold text-gray-500 mb-1.5">${escapeHtml(cat.label)}</p>
           <div class="flex flex-wrap gap-1.5">
             ${cat.tags.map(tag => {
-              const safeTagAttr = escapeHtml(tag).replace(/'/g, '&#39;');
-              return `<button type="button" onclick="toggleTag('${safeTagAttr}')" data-tag="${escapeHtml(tag)}"
-                class="tag-btn px-2.5 py-1 rounded-full text-xs font-medium border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition">
-                #${escapeHtml(tag)}
-              </button>`;
+              const safeTag = escapeHtml(tag).replace(/'/g, '&#39;');
+              return `<button type="button" onclick="toggleTag('${safeTag}')" data-tag="${escapeHtml(tag)}" class="tag-btn px-2.5 py-1 rounded-full text-xs font-medium border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition">#${escapeHtml(tag)}</button>`;
             }).join('')}
           </div>
         </div>
       `).join('');
+    }
+
+    function toggleTag(tag) {
+      if (selectedTags.has(tag)) selectedTags.delete(tag);
+      else selectedTags.add(tag);
+      syncTagButtons();
     }
 
     function addCustomTag() {
@@ -1121,12 +1028,6 @@
       if (!val) return;
       selectedTags.add(val);
       input.value = '';
-      syncTagButtons();
-    }
-
-    function toggleTag(tag) {
-      if (selectedTags.has(tag)) selectedTags.delete(tag);
-      else selectedTags.add(tag);
       syncTagButtons();
     }
 
@@ -1144,48 +1045,39 @@
       summary.classList.remove('hidden');
       summary.innerHTML = `<span class="text-[11px] font-semibold text-gray-500 mr-1">선택됨:</span>` +
         Array.from(selectedTags).map(tag => {
-          const safeTagAttr = escapeHtml(tag).replace(/'/g, '&#39;');
-          return `<button type="button" onclick="toggleTag('${safeTagAttr}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-700 text-white text-[11px] font-semibold hover:bg-brand-800 transition">
-            #${escapeHtml(tag)} <span class="opacity-80">×</span>
-          </button>`;
+          const safeTag = escapeHtml(tag).replace(/'/g, '&#39;');
+          return `<button type="button" onclick="toggleTag('${safeTag}')" class="px-2.5 py-0.5 rounded-full bg-brand-700 text-white text-[11px] font-semibold">#${escapeHtml(tag)} ×</button>`;
         }).join('');
     }
 
     function openAddModal() {
-      document.getElementById('modal-title').innerHTML = '<i data-lucide="sparkles" class="w-5 h-5 text-brand-700"></i> 새 술 기록하기';
+      document.getElementById('modal-title').textContent = '새 술 기록하기';
       document.getElementById('entry-form').reset();
       document.getElementById('entry-id').value = '';
       document.getElementById('field-date').value = new Date().toISOString().split('T')[0];
       document.getElementById('field-lat').value = '';
       document.getElementById('field-lng').value = '';
       document.getElementById('compression-info').classList.add('hidden');
-
       currentPhotoDataUrl = '';
       document.getElementById('photo-preview').classList.add('hidden');
-      document.getElementById('photo-preview').src = '';
       document.getElementById('photo-placeholder').classList.remove('hidden');
       document.getElementById('ai-analyze-btn').disabled = true;
-
       selectedTags.clear();
       syncTagButtons();
       setRatingValue(4);
-
       document.getElementById('entry-modal').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function openEditModal(id) {
       const item = entries.find(e => e.id === id);
       if (!item) return;
-
-      document.getElementById('modal-title').innerHTML = '<i data-lucide="edit-3" class="w-5 h-5 text-brand-700"></i> 기록 수정하기';
+      document.getElementById('modal-title').textContent = '기록 수정';
       document.getElementById('entry-id').value = item.id;
       document.getElementById('field-name').value = item.name || '';
       document.getElementById('field-category').value = item.category || '기타';
       document.getElementById('field-price').value = item.price || '';
       document.getElementById('field-vintage').value = item.vintage || '';
       document.getElementById('field-abv').value = item.abv || '';
-      document.getElementById('field-description').value = item.description || '';
       document.getElementById('field-venue').value = item.venue || '';
       document.getElementById('field-date').value = item.date || '';
       document.getElementById('field-address').value = item.address || '';
@@ -1193,7 +1085,6 @@
       document.getElementById('field-lng').value = item.lng || '';
       document.getElementById('field-note').value = item.note || '';
       document.getElementById('compression-info').classList.add('hidden');
-
       setRatingValue(item.rating || 4);
       selectedTags = new Set(item.tags || []);
       syncTagButtons();
@@ -1205,9 +1096,7 @@
         document.getElementById('photo-placeholder').classList.add('hidden');
         document.getElementById('ai-analyze-btn').disabled = false;
       }
-
       document.getElementById('entry-modal').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function closeEntryModal() {
@@ -1227,7 +1116,6 @@
         price: Number(document.getElementById('field-price').value) || 0,
         vintage: document.getElementById('field-vintage').value.trim(),
         abv: document.getElementById('field-abv').value.trim(),
-        description: document.getElementById('field-description').value.trim(),
         venue: document.getElementById('field-venue').value.trim(),
         date: document.getElementById('field-date').value,
         address: document.getElementById('field-address').value.trim(),
@@ -1239,12 +1127,12 @@
         photo: currentPhotoDataUrl || createBottleSvg('#f3f4f6', '#881337', category, name.slice(0, 12))
       };
 
-      const existingIdx = entries.findIndex(item => item.id === id);
-      if (existingIdx >= 0) entries[existingIdx] = newEntry;
+      const idx = entries.findIndex(item => item.id === id);
+      if (idx >= 0) entries[idx] = newEntry;
       else entries.unshift(newEntry);
 
       if (saveEntriesToStorage()) {
-        showToast(existingIdx >= 0 ? '기록이 수정되었습니다.' : '새 기록이 저장되었습니다!', 'success');
+        showToast(idx >= 0 ? '기록이 수정되었습니다.' : '새 기록이 저장되었습니다!', 'success');
         updateStats();
         renderList();
         if (mapInstance && !document.getElementById('view-map').classList.contains('hidden')) {
@@ -1266,12 +1154,11 @@
     }
 
     // =========================================================================
-    // 7. 사진 업로드 & 자동 압축 (최대 800px, JPEG 품질 0.7) & AI 라벨 분석
+    // 7. 사진 자동 압축 & Gemini AI 라벨 분석
     // =========================================================================
     function handlePhotoUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-
       const originalSize = file.size;
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1291,24 +1178,20 @@
           }
           canvas.width = width;
           canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
 
           currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.7);
           const compressedBytes = Math.round((currentPhotoDataUrl.length - 'data:image/jpeg;base64,'.length) * 0.75);
           const savedPct = Math.max(0, Math.round((1 - compressedBytes / originalSize) * 100));
 
-          const infoBox = document.getElementById('compression-info');
-          const infoText = document.getElementById('compression-text');
-          infoText.textContent = `${formatBytes(originalSize)} → ${formatBytes(compressedBytes)} (${savedPct}% 절감)`;
-          infoBox.classList.remove('hidden');
+          document.getElementById('compression-text').textContent = `✓ ${formatBytes(originalSize)} → ${formatBytes(compressedBytes)} (${savedPct}% 절감)`;
+          document.getElementById('compression-info').classList.remove('hidden');
 
           const preview = document.getElementById('photo-preview');
           preview.src = currentPhotoDataUrl;
           preview.classList.remove('hidden');
           document.getElementById('photo-placeholder').classList.add('hidden');
           document.getElementById('ai-analyze-btn').disabled = false;
-          lucide.createIcons();
         };
         img.src = e.target.result;
       };
@@ -1317,13 +1200,12 @@
 
     async function analyzeLabelWithAI() {
       if (!currentPhotoDataUrl || !currentPhotoDataUrl.startsWith('data:image')) {
-        showToast('먼저 술병 사진을 업로드해 주세요.', 'error');
+        showToast('먼저 술병 사진을 올려주세요.', 'error');
         return;
       }
-
       const apiKey = (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
       if (!apiKey) {
-        showToast('AI 라벨 분석을 위해 Gemini API 키를 먼저 설정해 주세요.', 'info');
+        showToast('AI 분석을 위해 Gemini API 키를 먼저 설정해 주세요.', 'info');
         openSettingsModal();
         return;
       }
@@ -1338,99 +1220,54 @@
       try {
         const base64Data = currentPhotoDataUrl.split(',')[1];
         const mimeType = currentPhotoDataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
-
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-        const prompt = `당신은 주류 전문가 소믈리에입니다. 업로드된 술병 라벨 이미지를 분석하여 아래 키를 가진 순수 JSON 객체만 한국어로 반환해 주세요.
-- name: 제품명 (한글 및 영문 병기 또는 대표적인 한국어 제품명)
-- category: 주종 ("와인", "위스키", "사케", "전통주", "맥주", "기타" 중 하나만 선택)
-- vintage: 빈티지 또는 숙성연수 (없으면 "NV" 또는 빈 문자열)
-- abv: 도수 (예: "40%", "14.5%")
-- priceKRW: 한국 대략적 소매 판매가 (정수 숫자만 입력, 예: 65000. 모르면 0)
-- region: 생산 국가 및 지역 (예: "칠레 마이포 밸리", "스코틀랜드 하이랜드")
-- description: 간단한 특징 설명 및 테이스팅 노트 가이드 (2문장 이내)
-- tags: 어울리는 향/맛 태그 배열 (가능하면 다음 중 2~4개 선택: 블랙베리, 체리, 사과/배, 시트러스, 열대과일, 복숭아/살구, 아카시아/꽃향, 건포도/무화과, 바닐라, 오크, 캐러멜/토피, 초콜릿/커피, 스모키/피트, 후추/향신료, 시나몬/정향, 견과류/아몬드, 누룩향, 구수한 곡물, 쌀 단맛, 솔잎/허브, 꿀/조청, 요거트/산미, 드라이, 달콤함, 산뜻한 산미, 묵직한 바디, 부드러운 목넘김, 탄산감, 긴 여운, 깔끔한 끝맛, 짭짤함/미네랄)`;
+        const prompt = `당신은 주류 소믈리에입니다. 사진의 술병 라벨을 분석해 아래 키를 가진 순수 JSON 객체만 한국어로 반환하세요:
+- name: 제품명
+- category: ("와인", "위스키", "사케", "전통주", "기타" 중 하나)
+- vintage: 빈티지 또는 숙성연수 (없으면 "")
+- abv: 도수 (예: "14%", "40%")
+- priceKrw: 한국 예상 소매가 (정수 숫자만)
+- note: 간단한 특징 설명 (1~2문장)
+- tags: 어울리는 향/맛 태그 2~4개 배열`;
 
-        const payload = {
-          contents: [{
-            role: "user",
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: mimeType, data: base64Data } }
-            ]
-          }],
-          generationConfig: {
-            responseMimeType: "application/json"
-          }
-        };
-
-        const response = await fetch(apiUrl, {
+        const res = await fetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64Data } }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
         });
 
-        if (!response.ok) {
-          let errMsg = `AI API 오류 (HTTP ${response.status})`;
-          if (response.status === 400) {
-            errMsg = 'API 키가 올바르지 않거나 요청 형식 오류(400)입니다. 설정에서 키를 확인해 주세요.';
-          } else if (response.status === 403) {
-            errMsg = 'API 키 권한이 없거나 제한되었습니다(403). Google AI Studio에서 키 상태를 확인해 주세요.';
-          } else if (response.status === 404) {
-            errMsg = `선택한 모델(${model})을 찾을 수 없습니다(404). 설정에서 다른 모델을 선택해 주세요.`;
-          } else if (response.status === 429) {
-            errMsg = 'API 무료 사용 한도를 초과했습니다(429). 잠시 후 다시 시도하거나 모델을 변경해 주세요.';
-          }
-          throw new Error(errMsg);
+        if (!res.ok) {
+          if (res.status === 400) throw new Error('API 키 또는 요청 오류(400)입니다. 설정에서 키를 확인해 주세요.');
+          if (res.status === 403) throw new Error('API 키 권한 오류(403)입니다. Google AI Studio에서 확인해 주세요.');
+          if (res.status === 429) throw new Error('API 무료 한도 초과(429)입니다. 잠시 후 다시 시도해 주세요.');
+          throw new Error(`AI API 오류 (HTTP ${res.status})`);
         }
 
-        const result = await response.json();
-        let rawText = result.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('분석 결과가 비어있습니다. 라벨이 잘 보이게 다시 찍어 주세요.');
-
-        // 마크다운 코드블록(```json ... ```)이 포함되어 있을 경우 안전하게 제거
-        rawText = rawText.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
-        const parsed = JSON.parse(rawText);
+        const data = await res.json();
+        let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        raw = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+        const parsed = JSON.parse(raw);
 
         if (parsed.name) document.getElementById('field-name').value = parsed.name;
-        const allowedCats = ['와인', '위스키', '사케', '전통주', '기타'];
-        if (parsed.category) {
-          if (allowedCats.includes(parsed.category)) {
-            document.getElementById('field-category').value = parsed.category;
-          } else {
-            document.getElementById('field-category').value = '기타';
-          }
+        if (['와인', '위스키', '사케', '전통주', '기타'].includes(parsed.category)) {
+          document.getElementById('field-category').value = parsed.category;
         }
-        if (parsed.abv) document.getElementById('field-abv').value = parsed.abv;
         if (parsed.vintage) document.getElementById('field-vintage').value = parsed.vintage;
-
-        const descParts = [];
-        if (parsed.region) descParts.push(`[산지: ${parsed.region}]`);
-        if (parsed.description) descParts.push(parsed.description);
-        if (descParts.length > 0) {
-          document.getElementById('field-description').value = descParts.join(' ');
-        }
-
-        const priceVal = Number(parsed.priceKRW || parsed.estimatedPriceKRW || 0);
-        if (priceVal > 0) document.getElementById('field-price').value = Math.round(priceVal);
-
-        if (Array.isArray(parsed.tags) && parsed.tags.length > 0) {
-          parsed.tags.forEach(t => {
-            if (typeof t === 'string' && t.trim()) {
-              selectedTags.add(t.trim().replace(/^#+/, ''));
-            }
-          });
+        if (parsed.abv) document.getElementById('field-abv').value = parsed.abv;
+        if (parsed.priceKrw) document.getElementById('field-price').value = Math.round(Number(parsed.priceKrw) || 0);
+        if (parsed.note) document.getElementById('field-note').value = parsed.note;
+        if (Array.isArray(parsed.tags)) {
+          parsed.tags.forEach(t => { if (t) selectedTags.add(String(t).trim().replace(/^#+/, '')); });
           syncTagButtons();
         }
-
         showToast('AI 라벨 분석이 완료되었습니다!', 'success');
       } catch (err) {
         console.error(err);
-        if (err.name === 'TypeError' && String(err.message).includes('fetch')) {
-          showToast('네트워크 연결 오류입니다. 인터넷 연결을 확인해 주세요.', 'error');
-        } else {
-          showToast(err.message || '라벨 분석 중 오류가 발생했습니다.', 'error');
-        }
+        showToast(err.message || '네트워크 또는 분석 오류가 발생했습니다.', 'error');
       } finally {
         btn.disabled = false;
         loading.classList.add('hidden');
@@ -1439,32 +1276,28 @@
     }
 
     // =========================================================================
-    // 7-1. Gemini API 키 & 모델 설정 모달 관리
+    // 8. 설정 모달 (API 키 localStorage 전용 저장)
     // =========================================================================
     function openSettingsModal() {
       const savedKey = localStorage.getItem(API_KEY_STORAGE_KEY) || '';
       const savedModel = localStorage.getItem(MODEL_STORAGE_KEY) || DEFAULT_MODEL;
+      const input = document.getElementById('settings-api-key');
+      input.value = savedKey;
+      input.type = 'password';
+      document.getElementById('toggle-key-btn').textContent = '보기';
 
-      const keyInput = document.getElementById('settings-api-key');
-      keyInput.value = savedKey;
-      keyInput.type = 'password';
-      document.getElementById('api-key-eye-icon').setAttribute('data-lucide', 'eye');
-
-      const modelSelect = document.getElementById('settings-model-select');
-      const customInput = document.getElementById('settings-model-custom');
+      const select = document.getElementById('settings-model-select');
+      const custom = document.getElementById('settings-model-custom');
       if (savedModel === 'gemini-2.5-flash-lite' || savedModel === 'gemini-2.5-flash') {
-        modelSelect.value = savedModel;
-        customInput.classList.add('hidden');
-        customInput.value = '';
+        select.value = savedModel;
+        custom.classList.add('hidden');
       } else {
-        modelSelect.value = 'custom';
-        customInput.classList.remove('hidden');
-        customInput.value = savedModel;
+        select.value = 'custom';
+        custom.classList.remove('hidden');
+        custom.value = savedModel;
       }
-
       updateApiKeyStatusUI();
       document.getElementById('settings-modal').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function closeSettingsModal() {
@@ -1473,46 +1306,32 @@
 
     function toggleApiKeyVisibility() {
       const input = document.getElementById('settings-api-key');
-      const icon = document.getElementById('api-key-eye-icon');
+      const btn = document.getElementById('toggle-key-btn');
       if (input.type === 'password') {
         input.type = 'text';
-        icon.setAttribute('data-lucide', 'eye-off');
+        btn.textContent = '숨김';
       } else {
         input.type = 'password';
-        icon.setAttribute('data-lucide', 'eye');
+        btn.textContent = '보기';
       }
-      lucide.createIcons();
     }
 
     function handleModelSelectChange() {
-      const select = document.getElementById('settings-model-select');
-      const customInput = document.getElementById('settings-model-custom');
-      if (select.value === 'custom') {
-        customInput.classList.remove('hidden');
-        customInput.focus();
-      } else {
-        customInput.classList.add('hidden');
-      }
+      const isCustom = document.getElementById('settings-model-select').value === 'custom';
+      document.getElementById('settings-model-custom').classList.toggle('hidden', !isCustom);
     }
 
     function saveApiSettings() {
-      const keyVal = document.getElementById('settings-api-key').value.trim();
-      const selectVal = document.getElementById('settings-model-select').value;
-      const modelVal = selectVal === 'custom'
-        ? (document.getElementById('settings-model-custom').value.trim() || DEFAULT_MODEL)
-        : selectVal;
-
-      if (keyVal) {
-        localStorage.setItem(API_KEY_STORAGE_KEY, keyVal);
-      } else {
-        localStorage.removeItem(API_KEY_STORAGE_KEY);
-      }
-      localStorage.setItem(MODEL_STORAGE_KEY, modelVal);
-
+      const key = document.getElementById('settings-api-key').value.trim();
+      const sel = document.getElementById('settings-model-select').value;
+      const model = sel === 'custom' ? (document.getElementById('settings-model-custom').value.trim() || DEFAULT_MODEL) : sel;
+      if (key) localStorage.setItem(API_KEY_STORAGE_KEY, key);
+      else localStorage.removeItem(API_KEY_STORAGE_KEY);
+      localStorage.setItem(MODEL_STORAGE_KEY, model);
       updateApiKeyStatusUI();
       updateStorageUsage();
       closeSettingsModal();
-      showToast(keyVal ? 'API 키와 모델 설정이 이 기기에 저장되었습니다!' : '모델 설정이 저장되었습니다. (API 키 미설정)', 'success');
+      showToast('설정이 이 기기에 저장되었습니다!', 'success');
     }
 
     function removeApiKey() {
@@ -1520,134 +1339,94 @@
       document.getElementById('settings-api-key').value = '';
       updateApiKeyStatusUI();
       updateStorageUsage();
-      showToast('저장된 API 키가 삭제되었습니다.');
+      showToast('API 키가 삭제되었습니다.');
     }
 
     function updateApiKeyStatusUI() {
       const hasKey = !!(localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
-      const headerDot = document.getElementById('api-status-dot');
+      const dot = document.getElementById('api-status-dot');
       const banner = document.getElementById('settings-status-banner');
       const bannerDot = document.getElementById('settings-status-dot');
       const bannerText = document.getElementById('settings-status-text');
-      const removeBtn = document.getElementById('settings-remove-btn');
 
-      if (headerDot) {
-        headerDot.className = hasKey
-          ? 'w-2 h-2 rounded-full bg-emerald-500 shrink-0'
-          : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-        headerDot.title = hasKey ? 'API 키 연결됨' : 'API 키 미설정';
-      }
-
+      if (dot) dot.className = hasKey ? 'w-2 h-2 rounded-full bg-emerald-500 shrink-0' : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
       if (banner && bannerDot && bannerText) {
         if (hasKey) {
           banner.className = 'flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold';
           bannerDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
-          bannerText.textContent = 'API 키 연결됨 — AI 라벨 분석을 사용할 수 있습니다';
+          bannerText.textContent = 'API 키 연결됨 — AI 라벨 분석 사용 가능';
         } else {
           banner.className = 'flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold';
           bannerDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
           bannerText.textContent = '미설정 — AI 분석 시 API 키가 필요합니다';
         }
       }
-
-      if (removeBtn) {
-        removeBtn.disabled = !hasKey;
-        removeBtn.classList.toggle('opacity-40', !hasKey);
-      }
     }
 
     // =========================================================================
-    // 8. GPS 현재 위치 & 역지오코딩
+    // 9. GPS 위치 추적 & 역지오코딩
     // =========================================================================
     function getCurrentGPSLocation() {
       if (!navigator.geolocation) {
-        showToast('이 브라우저는 GPS 위치를 지원하지 않습니다.', 'error');
+        showToast('GPS를 지원하지 않는 브라우저입니다.', 'error');
         return;
       }
-
       const btn = document.getElementById('gps-btn');
-      const originalHtml = btn.innerHTML;
-      btn.innerHTML = '<span>위치 찾는 중...</span>';
-      btn.disabled = true;
-
+      btn.textContent = '위치 찾는 중...';
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const { latitude, longitude } = pos.coords;
           document.getElementById('field-lat').value = latitude.toFixed(6);
           document.getElementById('field-lng').value = longitude.toFixed(6);
-
           try {
             const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=ko`);
             const data = await res.json();
-            const addr = data.address || {};
-            const shortAddr = [addr.city || addr.province, addr.borough || addr.county, addr.quarter || addr.suburb || addr.road].filter(Boolean).join(' ');
-            document.getElementById('field-address').value = shortAddr || data.display_name || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+            const a = data.address || {};
+            document.getElementById('field-address').value = [a.city || a.province, a.borough || a.county, a.quarter || a.suburb || a.road].filter(Boolean).join(' ') || data.display_name || '';
             showToast('현재 위치를 가져왔습니다!', 'success');
           } catch {
             document.getElementById('field-address').value = `위도 ${latitude.toFixed(4)}, 경도 ${longitude.toFixed(4)}`;
-            showToast('좌표를 가져왔습니다. 지역명을 수정해 주세요.', 'info');
           } finally {
-            btn.innerHTML = originalHtml;
-            btn.disabled = false;
-            lucide.createIcons();
+            btn.textContent = '현재 GPS 위치 가져오기';
           }
         },
         () => {
-          showToast('위치 권한이 거부되었거나 가져올 수 없습니다.', 'error');
-          btn.innerHTML = originalHtml;
-          btn.disabled = false;
-          lucide.createIcons();
+          showToast('위치 권한을 허용해 주세요.', 'error');
+          btn.textContent = '현재 GPS 위치 가져오기';
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
     }
 
     // =========================================================================
-    // 9. 백업(JSON 다운로드) & 복원(JSON 업로드, 병합/덮어쓰기)
+    // 10. 백업(JSON) / 복원(JSON) / 엑셀(.xlsx) / JPG 카드 저장
     // =========================================================================
     function exportBackupJSON() {
-      if (entries.length === 0) {
-        showToast('백업할 기록이 없습니다.', 'error');
-        return;
-      }
-      const backupPayload = {
-        app: 'SoolLog',
-        version: '1.0',
-        exportedAt: new Date().toISOString(),
-        count: entries.length,
-        data: entries
-      };
-      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+      const payload = { app: 'SoolLog', version: '2.0', exportedAt: new Date().toISOString(), count: entries.length, data: entries };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const today = new Date().toISOString().split('T')[0];
       a.href = url;
-      a.download = `soollog_backup_${today}.json`;
+      a.download = `soollog_backup_${new Date().toISOString().split('T')[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`전체 ${entries.length}건이 JSON으로 백업되었습니다!`, 'success');
+      showToast(`전체 ${entries.length}건이 백업되었습니다! (API 키 제외)`, 'success');
     }
 
     function handleRestoreJSON(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          const importedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.data) ? parsed.data : null);
-          if (!importedList || importedList.length === 0) {
-            throw new Error('유효한 술로그 백업 데이터가 아닙니다.');
-          }
-          pendingRestoreData = importedList;
-          document.getElementById('restore-modal-desc').textContent =
-            `선택한 파일에서 ${importedList.length}건의 시음 기록을 찾았습니다. 현재 저장된 ${entries.length}건의 기록에 병합할지, 아니면 모두 덮어쓸지 선택해 주세요.`;
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.data) ? parsed.data : null);
+          if (!list || list.length === 0) throw new Error('유효한 백업 파일이 아닙니다.');
+          pendingRestoreData = list;
+          document.getElementById('restore-modal-desc').textContent = `백업 파일에서 ${list.length}건을 찾았습니다. 현재 기록(${entries.length}건)에 병합할까요, 덮어쓸까요?`;
           document.getElementById('restore-modal').classList.remove('hidden');
-          lucide.createIcons();
         } catch (err) {
-          console.error(err);
-          showToast('JSON 백업 파일을 읽을 수 없습니다.', 'error');
+          showToast('백업 파일을 읽을 수 없습니다.', 'error');
         } finally {
           event.target.value = '';
         }
@@ -1657,25 +1436,17 @@
 
     function applyRestore(mode) {
       if (!pendingRestoreData) return;
-
       if (mode === 'overwrite') {
         entries = [...pendingRestoreData];
       } else {
-        const existingIds = new Set(entries.map(item => item.id));
-        const newItems = pendingRestoreData.filter(item => item.id && !existingIds.has(item.id));
-        entries = [...newItems, ...entries];
-        showToast(`중복 제외 ${newItems.length}건이 병합되었습니다!`, 'success');
+        const ids = new Set(entries.map(i => i.id));
+        const added = pendingRestoreData.filter(i => i.id && !ids.has(i.id));
+        entries = [...added, ...entries];
       }
-
       if (saveEntriesToStorage()) {
-        if (mode === 'overwrite') {
-          showToast(`총 ${entries.length}건으로 복원되었습니다!`, 'success');
-        }
         updateStats();
         renderList();
-        if (mapInstance && !document.getElementById('view-map').classList.contains('hidden')) {
-          initOrUpdateMap();
-        }
+        showToast('복원이 완료되었습니다!', 'success');
       }
       closeRestoreModal();
     }
@@ -1685,99 +1456,121 @@
       document.getElementById('restore-modal').classList.add('hidden');
     }
 
-    // =========================================================================
-    // 10. 엑셀(.xlsx) 내보내기 (이미지 제외 텍스트 데이터)
-    // =========================================================================
     function exportToExcel() {
-      const list = getFilteredAndSortedEntries();
-      if (list.length === 0) {
-        showToast('내보낼 기록이 없습니다.', 'error');
-        return;
+      try {
+        if (typeof XLSX === 'undefined') {
+          showToast('엑셀 라이브러리를 불러오지 못했습니다.', 'error');
+          return;
+        }
+        const rows = getFilteredAndSortedEntries().map(i => ({
+          '날짜': i.date || '',
+          '주종': i.category || '',
+          '제품명': i.name || '',
+          '빈티지/숙성': i.vintage || '',
+          '도수': i.abv || '',
+          '예상가격(원)': i.price || 0,
+          '별점': i.rating || 0,
+          '장소/식당': i.venue || '',
+          '지역': i.address || '',
+          '태그': (i.tags || []).join(', '),
+          '시음노트': i.note || ''
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '술로그');
+        XLSX.writeFile(wb, `술로그_시음기록_${new Date().toISOString().split('T')[0]}.xlsx`);
+        showToast('엑셀(.xlsx) 파일이 저장되었습니다!', 'success');
+      } catch (e) {
+        showToast('엑셀 저장 중 오류가 발생했습니다.', 'error');
       }
-
-      const rows = list.map(item => ({
-        '날짜': item.date || '',
-        '주종': item.category || '',
-        '제품명': item.name || '',
-        '빈티지/숙성': item.vintage || '',
-        '도수': item.abv || '',
-        '예상가격(원)': item.price || 0,
-        '별점': item.rating || 0,
-        '장소/식당': item.venue || '',
-        '지역/주소': item.address || '',
-        '태그': (item.tags || []).join(', '),
-        '시음노트': item.note || '',
-        'AI 설명': item.description || ''
-      }));
-
-      const worksheet = XLSX.utils.json_to_sheet(rows);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, '술로그_시음기록');
-
-      const today = new Date().toISOString().split('T')[0];
-      XLSX.writeFile(workbook, `술로그_시음기록_${today}.xlsx`);
-      showToast('엑셀(.xlsx) 파일이 다운로드되었습니다!', 'success');
     }
 
-    // =========================================================================
-    // 11. JPG 시음 카드 공유/다운로드
-    // =========================================================================
-    function openShareModal(id) {
+    // HTML5 Canvas로 직접 세로형 시음 카드 JPG 렌더링 및 다운로드
+    function downloadCardAsJPG(id) {
       const item = entries.find(e => e.id === id);
       if (!item) return;
-      currentShareEntry = item;
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 980;
+      const ctx = canvas.getContext('2d');
 
-      document.getElementById('card-img').src = item.photo || createBottleSvg('#f3f4f6', '#881337', item.category, '');
-      document.getElementById('card-category').textContent = item.category;
-      document.getElementById('card-stars-text').textContent = `★ ${Number(item.rating).toFixed(1)}`;
-      document.getElementById('card-name').textContent = item.name;
-      document.getElementById('card-vintage').textContent = item.vintage || '-';
-      document.getElementById('card-abv').textContent = item.abv || '-';
-      document.getElementById('card-price').textContent = item.price ? `${Number(item.price).toLocaleString('ko-KR')}원` : '가격 미입력';
-      document.getElementById('card-note').textContent = item.note || item.description || '기록된 시음 노트가 없습니다.';
-      document.getElementById('card-venue').textContent = item.venue || '장소 미입력';
-      document.getElementById('card-date').textContent = item.date || '';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      document.getElementById('card-tags').innerHTML = (item.tags || []).map(t =>
-        `<span class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 text-[10px] font-semibold">#${escapeHtml(t)}</span>`
-      ).join('');
+      const drawContent = (imgEl) => {
+        if (imgEl) {
+          ctx.fillStyle = '#f3f4f6';
+          ctx.fillRect(0, 0, 720, 480);
+          const ratio = Math.max(720 / imgEl.width, 480 / imgEl.height);
+          const w = imgEl.width * ratio;
+          const h = imgEl.height * ratio;
+          ctx.drawImage(imgEl, (720 - w) / 2, (480 - h) / 2, w, h);
+        }
 
-      document.getElementById('share-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
+        ctx.fillStyle = '#881337';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(item.category || '', 44, 540);
 
-    function closeShareModal() {
-      document.getElementById('share-modal').classList.add('hidden');
-    }
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`★ ${Number(item.rating || 0).toFixed(1)}`, 676, 540);
+        ctx.textAlign = 'left';
 
-    async function downloadCardAsJPG() {
-      const cardEl = document.getElementById('capture-card');
-      try {
-        const canvas = await html2canvas(cardEl, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff'
-        });
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillText((item.name || '').slice(0, 22), 44, 595);
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '22px sans-serif';
+        const priceTxt = item.price ? `₩${Number(item.price).toLocaleString('ko-KR')}` : '가격 미입력';
+        ctx.fillText(`${item.vintage || '-'}  •  ${item.abv || '-'}  •  ${priceTxt}`, 44, 638);
+
+        ctx.fillStyle = '#881337';
+        ctx.font = 'bold 20px sans-serif';
+        const tagsTxt = (item.tags || []).slice(0, 5).map(t => `#${t}`).join('  ');
+        ctx.fillText(tagsTxt, 44, 688);
+
+        ctx.fillStyle = '#f9fafb';
+        ctx.fillRect(44, 718, 632, 160);
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.strokeRect(44, 718, 632, 160);
+
+        ctx.fillStyle = '#374151';
+        ctx.font = '22px sans-serif';
+        const noteText = item.note || '기록된 시음 노트가 없습니다.';
+        const lines = noteText.match(/.{1,28}/g) || [noteText];
+        lines.slice(0, 4).forEach((line, idx) => ctx.fillText(line, 64, 762 + idx * 32));
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '20px sans-serif';
+        ctx.fillText(`📍 ${item.venue || '장소 미입력'}`, 44, 922);
+        ctx.textAlign = 'right';
+        ctx.fillText(item.date || '', 676, 922);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#9f1239';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SOOLLOG · 나의 주류 시음 기록장', 360, 958);
+
         const link = document.createElement('a');
-        const safeName = (currentShareEntry?.name || 'soollog').replace(/[^a-zA-Z0-9가-힣]/g, '_');
-        link.download = `술로그_${safeName}.jpg`;
+        link.download = `술로그_${(item.name || 'card').replace(/[^a-zA-Z0-9가-힣]/g, '_')}.jpg`;
         link.href = canvas.toDataURL('image/jpeg', 0.92);
         link.click();
         showToast('JPG 카드가 저장되었습니다!', 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('이미지 저장 중 오류가 발생했습니다.', 'error');
-      }
+      };
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => drawContent(img);
+      img.onerror = () => drawContent(null);
+      img.src = item.photo || createBottleSvg('#f3f4f6', '#881337', item.category, '');
     }
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
   </script>
 </body>
